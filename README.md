@@ -24,7 +24,7 @@ Game Exam 基于 [Embodied First Exam](https://github.com/mll-lab-nu/embodied-fi
 
 ## 已接入的游戏
 
-当前接入 **6 个 benchmark**。其中 5 个提供冻结任务，共 42 个 standard、1 个 privileged 和 1 个 realtime 配置。Collab-Overcooked 另提供论文的 30 道菜，可用 `harbor run --game-suite collab-overcooked --list` 查看。
+Three game exams are available alongside the existing suites. See [exam tasks and commands](docs/three_game_exam_design.md).
 
 | Benchmark | standard | 其他模式 | 主要内容 | 说明 |
 |---|---:|---|---|---|
@@ -34,6 +34,8 @@ Game Exam 基于 [Embodied First Exam](https://github.com/mll-lab-nu/embodied-fi
 | Baba Is AI | 2 | — | 移动文字、改变规则、解谜 | 基础关卡与复合关卡的最小 smoke 验证 |
 | MiniHack | 10 | 1 privileged | Room、River、导航、战斗、Quest、Boxoban | 原生 MiniHack/NLE 环境；Room 另有 privileged 版本 |
 | Collab-Overcooked | — | 原生双角色 | Chef 和 Assistant 合作完成 6 档食谱 | [运行与隔离说明](game_first_exam/benchmarks/collab_overcooked/README.md) |
+| Factorio Learning Environment | — | Lab-play 文本交互 | 通过 Python REPL 搭建自动铁板生产线 | [运行与评分说明](game_first_exam/benchmarks/factorio/README.md) |
+| TowerMind | RGB | action-stepped | Five maps and five seeds per map | `towermind-exam` |
 
 以下冻结任务套件可以重叠，完整清单见 [configs/game_suites/](configs/game_suites/)。
 

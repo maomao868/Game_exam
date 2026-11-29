@@ -335,16 +335,29 @@ def run(argv: list[str], app=None) -> int:
     games = _Scripts("prepare_games")
     if game_suite is None:
         game_suite = "all" if which == "all" else "core"
-    if game_suite == "collab-overcooked":
+    if game_suite in {"collab-overcooked", "collab-overcooked-exam"}:
         if modes or benches or paths or which != "core":
             print("Collab-Overcooked uses the native two-role protocol. Select recipes with --family or -i.", file=sys.stderr)
             return 2
         try:
             return _Scripts("collab_overcooked").launch(
-                find_root(), families, inc, exc, n_tasks, listing, rest, lambda args: harbor(args, app))
+                find_root(), families, inc, exc, n_tasks, listing, rest, lambda args: harbor(args, app),
+                exam=game_suite.endswith("-exam"))
         except (ValueError, OSError) as exc:
             print(str(exc), file=sys.stderr)
             return 2
+    if game_suite in {"factorio", "factorio-exam"}:
+        if modes or benches or paths or set(families) - {"lab-play"}:
+            print("Factorio uses the native Lab-play task. Select with --family lab-play or -i.", file=sys.stderr)
+            return 2
+        return _Scripts("factorio").launch(find_root(), inc, exc, n_tasks, listing, rest,
+                                            lambda args: harbor(args, app), exam=game_suite.endswith("-exam"))
+    if game_suite in {"towermind", "towermind-exam"}:
+        if modes - {"standard"} or benches or paths:
+            print("TowerMind supports standard RGB tasks.", file=sys.stderr)
+            return 2
+        return _Scripts("towermind_exam").launch(find_root(), families, inc, exc, n_tasks, listing,
+                                                  rest, lambda args: harbor(args, app))
     if game_suite is not None:
         try:
             suite, plans = games.load_suite(game_suite)

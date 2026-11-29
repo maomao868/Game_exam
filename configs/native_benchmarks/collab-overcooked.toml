@@ -2,6 +2,8 @@ source = "https://github.com/YusaeMeow/Collab-Overcooked.git"
 revision = "d7ae1aa5e63d8ec076e96ee437fcbbd095278ef4"
 repetitions = 10
 
+exam = ["boiled_egg", "baked_potato_slices", "baked_potato_soup", "sliced_bell_pepper_and_corn_stew", "mashed_potato_and_pea_patty", "potato_carrot_and_onion_patty"]
+
 [levels]
 level_1 = ["baked_bell_pepper", "baked_sweet_potato", "boiled_egg", "boiled_mushroom", "boiled_sweet_potato"]
 level_2 = ["baked_potato_slices", "baked_pumpkin_slices", "boiled_corn_slices", "boiled_green_bean_slices", "boiled_potato_slices"]

@@ -81,7 +81,7 @@ def prepare(source, dest, orders, catalog, model, smoke, images):
     return path
 
 
-def launch(root, families, include, exclude, limit, listing, args, harbor):
+def launch(root, families, include, exclude, limit, listing, args, harbor, exam=False):
     catalog = tomllib.loads((root / "configs/native_benchmarks/collab-overcooked.toml").read_text())
     parser = argparse.ArgumentParser(prog="harbor run --game-suite collab-overcooked")
     parser.add_argument("--offline-smoke", action="store_true", help="fixed boiled-egg responses, no model calls")
@@ -94,6 +94,10 @@ def launch(root, families, include, exclude, limit, listing, args, harbor):
         raise ValueError("Invalid upstream model identifier")
     if options.model == "human" or ("gpt" in options.model.lower() and options.model not in {"gpt-4o", "gpt-3.5-turbo-0125"}):
         raise ValueError("Select a supported upstream chat model (e.g. gpt-4o)")
+    if exam:
+        selected = set(catalog["exam"])
+        catalog["levels"] = {level: [dish for dish in dishes if dish in selected]
+                             for level, dishes in catalog["levels"].items()}
     orders = select(catalog, families, include, exclude, limit)
     if options.offline_smoke:
         if "boiled_egg" not in orders or options.model != "gpt-4o":
