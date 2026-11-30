@@ -55,6 +55,8 @@ def launch(root, include, exclude, limit, listing, args, harbor, exam=False):
 
 def prepare_task(template, target, name):
     shutil.copytree(template, target, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    if name == "iron_ore_throughput":
+        shutil.copy2(template.parent / "reference/iron_ore.sh", target / "solution/solve.sh")
     item = name.removesuffix("_throughput")
     singular = item.replace("_", " ")
     plural = singular if item == "iron_ore" else singular + "s"
