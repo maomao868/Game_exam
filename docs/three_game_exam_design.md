@@ -93,8 +93,8 @@ Supply the credentials for your selected agent and provider. The Factorio preset
 
 | 运行 | 轨迹及验收条件 |
 |---|---|
-| Factorio 铁矿 | 参考程序通过公开 REPL 放置采矿机、木箱并加煤。封存轨迹必须由 FLE 原生判定达产，verifier 必须给出 `iron_ore_goal_reached=1`。原有铁板隔离检查仍使用库存探针。 |
-| TowerMind 第一题 | 固定程序在公开客户端等待到原生终局，保存首尾画面。验收核对关卡、seed、累计回报和结束原因；基地失守也是有效的基线结果。 |
+| Factorio 铁矿 | 参考程序通过公开 REPL 移动、放置采矿机和木箱、加煤。FLE 原生判定达产时，verifier 给出 `iron_ore_goal_reached=1`。`artifacts/evidence/replay.mp4` 使用原生观测中的玩家和设备坐标绘制建造示意。原有铁板隔离检查仍使用库存探针。 |
+| TowerMind 第一题 | 固定程序在公开客户端等待到原生终局。验收核对关卡、seed、累计回报和结束原因。基地失守也是有效的基线结果。`artifacts/data/replay.mp4` 记录每个游戏决策对应的原生画面。 |
 | Collab-Overcooked 煮蛋 | 固定的 Chef 和 Assistant 通过原生协议做菜。验收核对订单交付和四项原生得分。 |
 
 三个 artifact 分别名为 `demo-factorio`、`demo-towermind`、`demo-collab-overcooked`。每局评分在对应 trial 的 `verifier/reward.json` 中。前述正式模型命令单独运行。

@@ -22,18 +22,42 @@ def native(command, payload=None):
         raise RuntimeError(f"FLE bridge {command} failed: {error}") from error
 
 
+def coordinates(position):
+    # FLE v0.4.3 stringifies nested Pydantic Position values in JSON observations.
+    if isinstance(position, str):
+        position = dict(pair.split("=", 1) for pair in position.split())
+    return {axis: float(position[axis]) for axis in ("x", "y")}
+
+
 class Episode:
-    def __init__(self, call, evidence):
+    def __init__(self, call, evidence, record_replay=False):
         self.call = call
         self.evidence = evidence
         self.steps = []
         self.last_reply = None
         self.sealed = False
         self.fault = None
+        self.replay = [] if record_replay else None
         call("reset", {})
         self.prompt = call("system-prompt")["system_prompt"]
         self.initial = call("observe")
+        self.record_frame()
         self.save()
+
+    def record_frame(self):
+        if self.replay is None:
+            return
+        try:
+            observation = self.call("observe") if self.steps else self.initial
+            player, = observation["character_positions"]
+            entities = [
+                {"name": item["name"], "position": coordinates(item["position"])}
+                for item in observation["entities"]
+                if item.get("name") in {"burner-mining-drill", "wooden-chest"}
+            ]
+            self.replay.append({"step": len(self.steps), "player": coordinates(player), "entities": entities})
+        except Exception as error:
+            print(f"Factorio demo capture failed: {error}", file=sys.stderr, flush=True)
 
     def save(self):
         data = {"task": TASK, "sealed": self.sealed, "fault": self.fault, "steps": self.steps}
@@ -68,6 +92,7 @@ class Episode:
             step[key] = result[key]
         self.steps.append(step)
         self.save()
+        self.record_frame()
         # Rollback snapshots are private to the upstream bridge.
         self.last_reply = {k: v for k, v in result.items() if k != "game_state_raw"}
         self.last_reply.update(self.status())
@@ -91,6 +116,12 @@ class Episode:
             raise RuntimeError(self.fault)
         self.sealed = True
         self.save()
+        if self.replay is not None:
+            try:
+                self.evidence.with_name("frames.json").write_text(
+                    json.dumps(self.replay, allow_nan=False), encoding="utf-8")
+            except (OSError, ValueError) as error:
+                print(f"Factorio demo capture could not be saved: {error}", file=sys.stderr, flush=True)
         return self.status()
 
 
@@ -146,7 +177,8 @@ def serve():
           selectors.DefaultSelector() as ready):
         os.chmod(sock, 0o666)
         os.chmod(COLLECT_SOCKET, 0o600)
-        public.episode = private.episode = Episode(native, Path("/evidence/episode.json"))
+        public.episode = private.episode = Episode(
+            native, Path("/evidence/episode.json"), record_replay=os.environ.get("FLE_DEMO_REPLAY") == "1")
         for server in (public, private):
             ready.register(server, selectors.EVENT_READ)
         # Both listeners use the same thread. A collection waits for an in-flight step.

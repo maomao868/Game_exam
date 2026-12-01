@@ -25,6 +25,8 @@ services:
     build: {context: ., target: recorder}
     network_mode: none
     init: true
+    environment:
+      FLE_DEMO_REPLAY: "${FLE_DEMO_REPLAY:-0}"
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     volumes: ["bridge:/native:ro", "channel:/channel"]
